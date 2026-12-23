@@ -24,8 +24,12 @@ SCREENS.md            # every control: what it does, the scenario's step, the ga
   root's `lang` follows the text (`App.tsx`), its `data-theme` is there for the styles alone.
 - **A page loads its own address and `/assets/` alone,** every file there under a name of its content, so a browser keeps
   it for good; a test holds it. An icon or a picture goes into `src/`, not `public/`.
-- **No inline script and no inline style sheet:** the content security policy allows the app's own files alone; what must
-  run before the first paint is `public/start.js`, which the build moves among the assets.
+- **No inline script and no inline style sheet:** the content security policy (`apps/user/nginx.conf`) allows the app's
+  own files alone; what must run before the first paint is `public/start.js`, which the build moves among the assets.
+- **The image is what is tested:** `apps/user/Dockerfile` builds the app and puts its files behind nginx's unprivileged
+  image; the browser tests serve that image as the release runs it (read-only, no privilege — `e2e/serve.ts`), so the
+  policy, the caching and the 404s are held where they are made (`served.spec.ts`). `SITE_URL` points the same tests at an
+  app served already. nginx answers the page's address and `/assets/` alone; an address of a new screen is added there.
 - **A component names a token, never a value;** a colour is one token with a light and a dark value (`light-dark()`).
   Both themes, a phone's width down to 320 pixels, the keyboard alone and accessibility come with every screen, never
   after: the browser tests hold them.
@@ -42,17 +46,19 @@ SCREENS.md            # every control: what it does, the scenario's step, the ga
 pnpm install
 pnpm dev                                   # http://localhost:5473
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm audit
-pnpm build && pnpm e2e                     # the built page in a real browser: Edge here, three engines in the pipeline
+pnpm image && pnpm e2e                     # the image's page in a real browser: Edge here, three engines in the pipeline
 ```
+The version is `package.json`'s at the root, one for the workspace.
 
 ## The pull request's checks
 `.github/workflows/pr-pipeline.yml`, on a pull request to `develop` or `main`, each a job of its own, side by side:
 `secrets` (gitleaks over the pull request's commits with the platform's text rules), `workflows` (actionlint with
-shellcheck), `format`, `linters`, `types`, `unit tests`, `vulnerable packages` (any severity, the tools' packages too),
-`browser (chromium | firefox | webkit)` — a failed one leaves its report as the run's artifact. The branches' ruleset
+shellcheck), and the app's own (`checks.yml`): `format`, `linters`, `types`, `unit tests`, `vulnerable packages` (any
+severity, the tools' packages too), `image`, `browser (chromium | firefox | webkit)` on that image — a failed one leaves
+its report as the run's artifact. The branches' ruleset
 asks for `checks` alone, which passes only when every other did, so a new check is required once it is among its `needs`.
 CodeQL reads the code beside them. Every action is pinned by its commit, every image by its digest; Dependabot moves the
-actions and the packages.
+actions, the packages and nginx's image; Node.js moves by hand, `.node-version` and the `Dockerfile` together.
 
 ## Commits
 `type(scope): description`, one line, no body, no co-author. Scope: `landing`, `shell`, `ui`, `i18n`, `screens`,
