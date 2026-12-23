@@ -1,0 +1,7 @@
+# gitleaks: its own rules. The Russian messages are Russian on purpose, so their catalog is left out by path; a line
+# elsewhere that names a Russian word (a test) ends with gitleaks:allow.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''^packages/i18n/src/ru\.ts$''']
