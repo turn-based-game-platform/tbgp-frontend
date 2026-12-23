@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# A package published less than three days ago is not taken: a hijacked release is usually found within hours.
+minimumReleaseAge: 4320
