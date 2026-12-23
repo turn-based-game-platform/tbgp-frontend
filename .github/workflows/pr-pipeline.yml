@@ -1,6 +1,8 @@
-# The checks of a pull request to develop or main: secrets, the format, the linters, the types, the tests, the build and
-# the built page in a real browser. Every action is pinned by its commit, its version in a comment, which Dependabot
-# moves on; an image by its digest.
+# The checks of a pull request to develop or main, each a job of its own, so a failure names itself: the secrets, the
+# workflows, the format, the linters, the types, the unit tests, the packages' known vulnerabilities, and the built page
+# in each browser engine. The branches' ruleset asks for the last job alone, `checks`, which passes only when every other
+# did: a check added here is required from its first run. Every action is pinned by its commit, its version in a comment,
+# which Dependabot moves on; an image by its digest.
 name: pr-pipeline
 
 on:
@@ -15,14 +17,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
+  secrets:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       # The whole history: gitleaks reads this pull request's commits against its base.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # The platform's text rules, from their source in the shared libraries.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +34,7 @@ jobs:
           ref: 7e2101e33da9771b12d595b54c77a939260bf554 # v1.41.0
           path: .shared
           sparse-checkout: src/Platform.Shared.Build/gitleaks
+          persist-credentials: false
 
       - name: Secrets and the platform's text rules (gitleaks)
         run: |
@@ -38,20 +42,74 @@ jobs:
             -v "$PWD/.shared/src/Platform.Shared.Build/gitleaks:/rules:ro" -w /repo \
             ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
             git --config /rules/platform.toml --redact --no-banner --log-opts="origin/${{ github.base_ref }}..HEAD"
-          rm -rf .shared
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+  workflows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .node-version
-          cache: pnpm
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
+      - name: Workflows (actionlint, shellcheck)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  code:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { check: format, run: pnpm format:check }
+          - { check: linters, run: pnpm lint }
+          - { check: types, run: pnpm typecheck }
+          - { check: unit tests, run: pnpm test }
+          - { check: vulnerable packages, run: pnpm audit }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/workspace
+      - run: ${{ matrix.run }}
+
+  browser:
+    name: browser (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/workspace
       - run: pnpm build
-      - run: pnpm --filter @tbgp/user exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      - run: pnpm --filter @tbgp/user exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm e2e --project="${{ matrix.engine }} *"
+
+      # What the browser showed at each step of a test that failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-${{ matrix.engine }}
+          path: apps/user/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  checks:
+    # Runs whatever the others came to: GitHub takes a skipped required check for a passed one.
+    if: always()
+    needs: [secrets, workflows, code, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq --exit-status 'map_values(.result) | ., all(. == "success")' <<< "$RESULTS"

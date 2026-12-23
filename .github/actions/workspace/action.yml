@@ -1,0 +1,17 @@
+# pnpm and Node.js of the versions the repository names, and the workspace's packages as the lockfile has them, from the
+# store kept between runs. Every action is pinned by its commit, its version in a comment, which Dependabot moves on.
+name: Workspace
+description: pnpm, Node.js and the workspace's packages
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash

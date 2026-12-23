@@ -1,17 +1,26 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The built page in a real browser: Playwright's own Chromium in a pipeline, the installed Edge on a developer's machine.
-const inPipeline = Boolean(process.env.CI);
+// The built page in the three engines people browse with, on a desktop's and a phone's screen: Playwright's own builds of
+// them in a pipeline, a job to an engine; on a developer's machine the installed Edge, which is Chromium.
+const inPipeline = Boolean(process.env['CI']);
+const chromium = inPipeline ? {} : { channel: 'msedge' };
 
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: inPipeline,
-  reporter: 'list',
-  use: { baseURL: 'http://localhost:5474', ...(inPipeline ? {} : { channel: 'msedge' }) },
+  reporter: inPipeline ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: 'http://localhost:5474', trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: devices['Pixel 7'] },
+    { name: 'chromium desktop', use: { ...devices['Desktop Chrome'], ...chromium } },
+    { name: 'chromium phone', use: { ...devices['Pixel 7'], ...chromium } },
+    ...(inPipeline
+      ? [
+          { name: 'firefox desktop', use: devices['Desktop Firefox'] },
+          { name: 'webkit desktop', use: devices['Desktop Safari'] },
+          { name: 'webkit phone', use: devices['iPhone 15'] },
+        ]
+      : []),
   ],
-  webServer: { command: 'pnpm preview', url: 'http://localhost:5474', reuseExistingServer: false },
+  webServer: { command: 'vite preview', url: 'http://localhost:5474', reuseExistingServer: false },
 });
