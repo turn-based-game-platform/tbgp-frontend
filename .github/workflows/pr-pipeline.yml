@@ -1,8 +1,7 @@
-# The checks of a pull request to develop or main, each a job of its own, so a failure names itself: the secrets, the
-# workflows, the format, the linters, the types, the unit tests, the packages' known vulnerabilities, and the built page
-# in each browser engine. The branches' ruleset asks for the last job alone, `checks`, which passes only when every other
-# did: a check added here is required from its first run. Every action is pinned by its commit, its version in a comment,
-# which Dependabot moves on; an image by its digest.
+# The checks of a pull request to develop or main, each a job of its own, side by side: the secrets, the workflows, and
+# the app's own (checks.yml) - its code, its image and the page the image serves. The branches' ruleset asks for the last
+# job alone, `checks`, which passes only when every other did: a check added here is required from its first run. Every
+# action is pinned by its commit, its version in a comment, which Dependabot moves on; an image by its digest.
 name: pr-pipeline
 
 on:
@@ -56,56 +55,13 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
             rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
-  code:
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { check: format, run: pnpm format:check }
-          - { check: linters, run: pnpm lint }
-          - { check: types, run: pnpm typecheck }
-          - { check: unit tests, run: pnpm test }
-          - { check: vulnerable packages, run: pnpm audit }
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/workspace
-      - run: ${{ matrix.run }}
-
-  browser:
-    name: browser (${{ matrix.engine }})
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, firefox, webkit]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/workspace
-      - run: pnpm build
-      - run: pnpm --filter @tbgp/user exec playwright install --with-deps ${{ matrix.engine }}
-      - run: pnpm e2e --project="${{ matrix.engine }} *"
-
-      # What the browser showed at each step of a test that failed.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: browser-${{ matrix.engine }}
-          path: apps/user/playwright-report
-          if-no-files-found: ignore
-          retention-days: 7
+  app:
+    uses: ./.github/workflows/checks.yml
 
   checks:
     # Runs whatever the others came to: GitHub takes a skipped required check for a passed one.
     if: always()
-    needs: [secrets, workflows, code, browser]
+    needs: [secrets, workflows, app]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

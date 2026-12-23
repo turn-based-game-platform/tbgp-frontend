@@ -13,6 +13,19 @@ updates:
     labels: []
     assignees: [Gariss]
 
+  # The base images, pinned by digest. Node.js's moves by hand, together with .node-version: the build refuses another.
+  - package-ecosystem: docker
+    directory: /apps/user
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+    commit-message:
+      prefix: build
+      include: scope
+    labels: []
+    assignees: [Gariss]
+
   - package-ecosystem: npm
     directory: /
     schedule:
