@@ -10,8 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **The player app begins:** a pnpm workspace with the app, the design tokens and the messages in English, German,
-  French and Russian, and its first page — what the platform is and which games it has. The page is rendered as the app is built, so it is
-  seen before the app's code has loaded; a light and a dark theme that follow the system until a person chooses, both
-  choices kept by the browser.
+  French and Russian, and its first page — what the platform is and which games it has. The page is rendered as the app
+  is built, so it is seen before the app's code has loaded, in the system's theme from the start; it follows the system
+  until a person chooses a theme, and the browser keeps that choice and the language's.
+- **The page is held in real browsers** — Chromium, Firefox and WebKit, on a desktop's and a phone's screen: both themes,
+  every language down to a width of 320 pixels, the keyboard alone, accessibility, a browser's own translator, no error
+  and no request outside the page's own files.
 - **Every control has its row in `SCREENS.md`** — what it does and which operation serves it — and a test holds the
   table to the screens, both ways.
