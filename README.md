@@ -1,4 +1,11 @@
-# tbgp-frontend
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mark-dark.svg">
+    <img alt="" src=".github/assets/mark-light.svg" width="96" height="96">
+  </picture>
+</p>
+
+# The web apps
 
 The web apps of the [Turn-Based Game Platform](https://github.com/turn-based-game-platform): board games for two, played
 turn by turn in the browser. The player app begins here with its welcome page; the admin app will stand beside it.
@@ -25,9 +32,11 @@ pnpm dev        # http://localhost:5473
 ## Check it
 
 ```bash
-pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm audit
 pnpm build && pnpm e2e        # the built page in a real browser, on a desktop's and a phone's screen
 ```
+
+A pull request runs the same, each check a job of its own, the page in Chromium, Firefox and WebKit.
 
 ## License
 
