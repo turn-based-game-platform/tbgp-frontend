@@ -1,16 +1,10 @@
-// Runs before the page is painted, so a kept theme never flashes in the other one. A file of its own, not an inline
-// script: the page's content security policy allows none.
+// Runs before the page is painted, so a chosen theme never flashes in the other one; without a choice the styles follow
+// the system by themselves. A file of its own, not an inline script: the page's content security policy allows none.
 (function () {
-  function kept(key, values) {
-    try {
-      const value = localStorage.getItem(key);
-      return values.includes(value) ? value : null;
-    } catch {
-      return null; // a browser that keeps nothing
-    }
+  try {
+    const theme = localStorage.getItem('theme');
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  } catch {
+    // A browser that keeps nothing.
   }
-  const root = document.documentElement;
-  const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  root.dataset.theme = kept('theme', ['light', 'dark']) ?? system;
-  root.lang = kept('language', ['en', 'de', 'fr', 'ru']) ?? 'en';
 })();

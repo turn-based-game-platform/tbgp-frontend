@@ -1,0 +1,8 @@
+{
+  // What runs in Node.js: the build's scripts, the tools' configuration and the tests, which reach into the page too.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["scripts", "tests", "e2e", "*.config.ts"]
+}

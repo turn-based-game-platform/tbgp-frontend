@@ -1,0 +1,8 @@
+{
+  // What runs in the browser: no type of Node.js, so a name of its own (process) does not compile here.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

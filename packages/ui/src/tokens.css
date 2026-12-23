@@ -1,5 +1,8 @@
-/* The design tokens: the one place a colour, a size or a typeface is written. A component names a token, never a value. */
+/* The design tokens: the one place a colour, a size or a typeface is written. A component names a token, never a value.
+   A colour is a pair, light and dark: the system's scheme picks one until a person chooses a theme. */
 :root {
+  color-scheme: light dark;
+
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --text-small: 0.875rem;
   --text-body: 1rem;
@@ -11,25 +14,19 @@
   --space-5: 4rem;
   --radius: 0.75rem;
   --page: 64rem;
-}
 
-:root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --background: #0e0f13;
-  --surface: #16171d;
-  --border: #2a2c35;
-  --text: #ecedf1;
-  --text-quiet: #a3a6b3;
-  --accent: #ffb224;
+  --background: light-dark(#fbfbfc, #0e0f13);
+  --surface: light-dark(#ffffff, #16171d);
+  --border: light-dark(#dddee4, #2a2c35);
+  --text: light-dark(#14151a, #ecedf1);
+  --text-quiet: light-dark(#5a5d6b, #a3a6b3);
+  --accent: light-dark(#d97706, #ffb224);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --background: #fbfbfc;
-  --surface: #ffffff;
-  --border: #dddee4;
-  --text: #14151a;
-  --text-quiet: #5a5d6b;
-  --accent: #d97706;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

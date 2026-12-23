@@ -1,7 +1,12 @@
-# gitleaks: its own rules. The Russian messages are Russian on purpose, so their catalog is left out by path; a line
-# elsewhere that names a Russian word (a test) ends with gitleaks:allow.
+# gitleaks: its own rules, with one exception - the Russian catalog of the messages holds Russian on purpose. It is an
+# exception of that one rule, named here as the platform's text rules name it, so a secret in the catalog is found as
+# anywhere. A line elsewhere that names a Russian word on purpose (a test) ends with gitleaks:allow.
 [extend]
 useDefault = true
 
-[allowlist]
+[[rules]]
+id = "russian-text"
+regex = '''\p{Cyrillic}+'''
+[[rules.allowlists]]
+description = "The Russian messages"
 paths = ['''^packages/i18n/src/ru\.ts$''']
