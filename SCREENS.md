@@ -18,5 +18,5 @@ screen calls one.
 
 | Screen | Control | Action | Scenario | Operation | Errors |
 |---|---|---|---|---|---|
-| Header | `language` | Switch between English and Russian; the browser keeps it | — | — | — |
+| Header | `language` | Choose the language of the page; the browser keeps it | — | — | — |
 | Header | `theme` | Switch between the light and the dark theme; the browser keeps it | — | — | — |

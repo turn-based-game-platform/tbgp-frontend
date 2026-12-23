@@ -8,5 +8,6 @@ export const en = {
   notYet: 'Not playable here yet',
   toLight: 'Switch to the light theme',
   toDark: 'Switch to the dark theme',
-  otherLanguage: 'Русский', // gitleaks:allow
+  language: 'Language',
+  languageName: 'English',
 };

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { messages } from '@tbgp/i18n';
+import { languages, messages } from '@tbgp/i18n';
 
 const root = (page: Page) => page.locator('html');
 
@@ -28,15 +28,17 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the language is kept, and the page says which it is in', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('[data-control=language]').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages('ru').sentence);
+for (const chosen of languages) {
+  test(`the chosen language, ${chosen}, is kept, and the page says which it is in`, async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-control=language]').selectOption(chosen);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages(chosen).sentence);
 
-  await page.reload();
-  await expect(root(page)).toHaveAttribute('lang', 'ru');
-  await expect(page.getByText(messages('ru').ticTacToe)).toBeVisible();
-});
+    await page.reload();
+    await expect(root(page)).toHaveAttribute('lang', chosen);
+    await expect(page.getByText(messages(chosen).ticTacToe)).toBeVisible();
+  });
+}
 
 test('the keyboard alone reaches every control', async ({ page }) => {
   await page.goto('/');

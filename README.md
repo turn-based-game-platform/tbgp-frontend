@@ -8,7 +8,8 @@ turn by turn in the browser. The player app begins here with its welcome page; t
 - **React and TypeScript on Vite,** one pnpm workspace: the apps in `apps/`, what they share in `packages/`.
 - **The server owns every rule:** the app draws what it is sent, keeps no token, and never sees a password.
 - **The page before the code:** the welcome page is rendered as the app is built, so it is seen at once.
-- **Two themes and two languages from the first page on;** a language that misses a message does not compile.
+- **Two themes and four languages from the first page on** — English, German, French and Russian; a new one is a file,
+  and one that misses a message does not compile.
 - **[`SCREENS.md`](SCREENS.md)** ties every control to what it does and to the operation that serves it; a test holds it
   to the screens.
 

@@ -10,5 +10,6 @@ export const ru: Catalog = {
   notYet: 'Здесь пока не сыграть',
   toLight: 'Включить светлую тему',
   toDark: 'Включить тёмную тему',
-  otherLanguage: 'English',
+  language: 'Язык',
+  languageName: 'Русский',
 };

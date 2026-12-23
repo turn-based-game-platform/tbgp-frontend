@@ -12,5 +12,5 @@
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   root.dataset.theme = kept('theme', ['light', 'dark']) ?? system;
-  root.lang = kept('language', ['en', 'ru']) ?? 'en';
+  root.lang = kept('language', ['en', 'de', 'fr', 'ru']) ?? 'en';
 })();
