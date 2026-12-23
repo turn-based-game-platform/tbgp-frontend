@@ -33,10 +33,11 @@ pnpm dev        # http://localhost:5473
 
 ```bash
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm audit
-pnpm build && pnpm e2e        # the built page in a real browser, on a desktop's and a phone's screen
+pnpm image && pnpm e2e        # the app's image, its page in a real browser on a desktop's and a phone's screen
 ```
 
-A pull request runs the same, each check a job of its own, the page in Chromium, Firefox and WebKit.
+The second line needs Docker. A pull request runs the same, each check a job of its own, the page in Chromium, Firefox
+and WebKit.
 
 ## License
 
