@@ -1,0 +1,57 @@
+# The checks of a pull request to develop or main: secrets, the format, the linters, the types, the tests, the build and
+# the built page in a real browser. Every action is pinned by its commit, its version in a comment, which Dependabot
+# moves on; an image by its digest.
+name: pr-pipeline
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # The whole history: gitleaks reads this pull request's commits against its base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The platform's text rules, from their source in the shared libraries.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-shared/platform-libs
+          ref: 7e2101e33da9771b12d595b54c77a939260bf554 # v1.41.0
+          path: .shared
+          sparse-checkout: src/Platform.Shared.Build/gitleaks
+
+      - name: Secrets and the platform's text rules (gitleaks)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            -v "$PWD/.shared/src/Platform.Shared.Build/gitleaks:/rules:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --config /rules/platform.toml --redact --no-banner --log-opts="origin/${{ github.base_ref }}..HEAD"
+          rm -rf .shared
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @tbgp/user exec playwright install --with-deps chromium
+      - run: pnpm e2e
