@@ -7,7 +7,7 @@ hold the other languages.
 
 ## Structure
 ```
-apps/user/            # the player app: Vite, React, its unit tests (tests/) and its tests in a real browser (e2e/)
+apps/user/            # the player app: Vite, React, its unit tests (tests/) and its tests in real browsers (e2e/)
 packages/ui/          # the design tokens, the one place a colour or a size is written
 packages/i18n/        # the messages by language; a language that misses one does not compile
 SCREENS.md            # every control: what it does, the scenario's step, the gateway's operation, the errors it shows
@@ -15,17 +15,25 @@ SCREENS.md            # every control: what it does, the scenario's step, the ga
 
 ## Rules
 - **`SCREENS.md` first:** a control's row is written before its code; `screens.test.tsx` holds the table to the screens,
-  both ways. Whatever a person can press carries `data-control`.
-- **The page before the code:** the app is rendered once as it is built (`src/prerender.tsx`, `scripts/prerender.mjs`)
+  both ways, and refuses a line that does not read as a row. Whatever a person can press carries `data-control`.
+- **The page before the code:** the app is rendered once as it is built (`src/prerender.tsx`, `scripts/prerender.ts`)
   and hydrated in the browser, so nothing it draws first may depend on the browser: a value of the browser's own comes
   through `choices.ts`, which starts from the value of the build.
+- **A person's choice** (theme, language) lives in `choices.ts`, which checks what the browser kept against the values
+  the app knows. Never read one back from the document: a browser's translator rewrites the attributes of `<html>`. The
+  root's `lang` follows the text (`App.tsx`), its `data-theme` is there for the styles alone.
+- **A page loads its own address and `/assets/` alone,** every file there under a name of its content, so a browser keeps
+  it for good; a test holds it. An icon or a picture goes into `src/`, not `public/`.
 - **No inline script and no inline style sheet:** the content security policy allows the app's own files alone; what must
-  run before the first paint is `public/start.js`.
-- **A person's choice** (theme, language) lives in the attribute of `<html>`; `choices.ts` alone writes it and keeps it.
-- **A component names a token, never a value;** both themes and a phone's width come with every screen, never after.
+  run before the first paint is `public/start.js`, which the build moves among the assets.
+- **A component names a token, never a value;** a colour is one token with a light and a dark value (`light-dark()`).
+  Both themes, a phone's width down to 320 pixels, the keyboard alone and accessibility come with every screen, never
+  after: the browser tests hold them.
 - **Text** comes from the catalog, never from the markup.
 - **TypeScript is strict** and the linters run at their strictest typed sets, accessibility among them; a rule is turned
-  off at its line, with the reason. TypeScript and ESLint stay at the versions the linters support.
+  off at its line, with the reason. What runs in the browser compiles without Node.js's types (`tsconfig.app.json`), the
+  scripts, the configuration and the tests with them (`tsconfig.node.json`). TypeScript and ESLint stay at the versions
+  the linters support (`.github/dependabot.yml` says which and why).
 - **Dependencies:** a package must be at least three days old (`pnpm-workspace.yaml`); no analytics, no tracker, no font
   or script from another host.
 
@@ -33,9 +41,18 @@ SCREENS.md            # every control: what it does, the scenario's step, the ga
 ```bash
 pnpm install
 pnpm dev                                   # http://localhost:5473
-pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
-pnpm build && pnpm e2e                     # the built page in a real browser (Edge here, Chromium in the pipeline)
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm audit
+pnpm build && pnpm e2e                     # the built page in a real browser: Edge here, three engines in the pipeline
 ```
+
+## The pull request's checks
+`.github/workflows/pr-pipeline.yml`, on a pull request to `develop` or `main`, each a job of its own, side by side:
+`secrets` (gitleaks over the pull request's commits with the platform's text rules), `workflows` (actionlint with
+shellcheck), `format`, `linters`, `types`, `unit tests`, `vulnerable packages` (any severity, the tools' packages too),
+`browser (chromium | firefox | webkit)` — a failed one leaves its report as the run's artifact. The branches' ruleset
+asks for `checks` alone, which passes only when every other did, so a new check is required once it is among its `needs`.
+CodeQL reads the code beside them. Every action is pinned by its commit, every image by its digest; Dependabot moves the
+actions and the packages.
 
 ## Commits
 `type(scope): description`, one line, no body, no co-author. Scope: `landing`, `shell`, `ui`, `i18n`, `screens`,
