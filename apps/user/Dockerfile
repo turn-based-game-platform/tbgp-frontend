@@ -25,7 +25,7 @@ COPY apps/user/ apps/user/
 RUN pnpm build \
  && find apps/user/dist -type f -regex '.*\.\(html\|js\|css\|svg\)' -exec gzip -9 -k {} +
 
-FROM nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
 COPY apps/user/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /src/apps/user/dist /srv/app
 EXPOSE 8080
