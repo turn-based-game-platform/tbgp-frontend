@@ -55,10 +55,23 @@ The version is `package.json`'s at the root, one for the workspace.
 `secrets` (gitleaks over the pull request's commits with the platform's text rules), `workflows` (actionlint with
 shellcheck), and the app's own (`checks.yml`): `format`, `linters`, `types`, `unit tests`, `vulnerable packages` (any
 severity, the tools' packages too), `image`, `browser (chromium | firefox | webkit)` on that image — a failed one leaves
-its report as the run's artifact. The branches' ruleset
-asks for `checks` alone, which passes only when every other did, so a new check is required once it is among its `needs`.
-CodeQL reads the code beside them. Every action is pinned by its commit, every image by its digest; Dependabot moves the
-actions, the packages and nginx's image; Node.js moves by hand, `.node-version` and the `Dockerfile` together.
+its report as the run's artifact; to `main`, `version` too — the version its merge would release, as the release checks
+it. The branches' ruleset asks for `checks` alone, which passes only when every other did, so a new check is required
+once it is among its `needs`. CodeQL reads the code beside them. Every action is pinned by its commit, every image by
+its digest; Dependabot moves the actions, the packages and nginx's image; Node.js moves by hand, `.node-version` and the
+`Dockerfile` together.
+
+## A release
+Every merge to `main` releases the app (`.github/workflows/main-pipeline.yml`): the version checked, `checks.yml` run
+again with a token that only reads, then the image `tbgp-user-app` pushed to GHCR (tags: the version and
+`sha-<commit>`) with the attestation of its build (`gh attestation verify oci://<image>@<digest> --owner
+turn-based-game-platform`), the merge commit tagged `vX.Y.Z` — the tag's message names the image by digest — and the
+version's page made of its `CHANGELOG.md` section. The version's check and the release are the organization's own, one
+for everything the platform ships as an image: `release-version.yml` and `image-release.yml` of its `.github`, called by
+their commit. A version tagged on another commit, one not above the last, one without its section or one whose section
+before is not the last release stops it before anything is published — so every merge to `main` raises the root
+`package.json`'s version, a package's bump included; a run again on its own commit finishes a release cut short. Merges
+to `develop` are not tagged; changes gather under `## [Unreleased]`.
 
 ## Commits
 `type(scope): description`, one line, no body, no co-author. Scope: `landing`, `shell`, `ui`, `i18n`, `screens`,
