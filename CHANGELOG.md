@@ -16,5 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The page is held in real browsers** — Chromium, Firefox and WebKit, on a desktop's and a phone's screen: both themes,
   every language down to a width of 320 pixels, the keyboard alone, accessibility, a browser's own translator, no error
   and no request outside the page's own files.
+- **The app is an image** of its built files behind nginx: compressed as it is built, each file kept by a browser for
+  good under a name of its content, the page asked for anew at each visit; a content security policy that lets the page
+  run its own files alone; no privilege, a read-only file system. The browser tests run on that image.
 - **Every control has its row in `SCREENS.md`** — what it does and which operation serves it — and a test holds the
   table to the screens, both ways.
