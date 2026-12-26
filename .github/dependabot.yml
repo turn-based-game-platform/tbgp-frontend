@@ -1,0 +1,55 @@
+# Every action a workflow here calls is pinned by its commit, its version in a comment: a tag can be moved to other code,
+# a commit cannot. Dependabot proposes the next version by a pull request, the comment moved with it - and the packages'
+# next versions, the small steps in one pull request a week, a major one in its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: []
+    assignees: [Gariss]
+
+  # The base images, pinned by digest. Node.js's moves by hand, together with .node-version: the build refuses another.
+  # nginx stays on the stable line the platform's edge runs, its fixes alone proposed here; a new line comes to both.
+  - package-ecosystem: docker
+    directory: /apps/user
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+    commit-message:
+      prefix: build
+      include: scope
+    labels: []
+    assignees: [Gariss]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Past the three days pnpm-workspace.yaml asks of a package, so a proposal always installs.
+    cooldown:
+      default-days: 7
+    groups:
+      small-steps:
+        update-types: [minor, patch]
+    # What the linters cannot take yet: eslint-plugin-jsx-a11y ends at ESLint 9, typescript-eslint at TypeScript 6.0. An
+    # entry goes once its linter takes the next version.
+    ignore:
+      - dependency-name: eslint
+        versions: ['>=10']
+      - dependency-name: '@eslint/js'
+        versions: ['>=10']
+      - dependency-name: typescript
+        versions: ['>=6.1']
+    commit-message:
+      prefix: build
+      include: scope
+    labels: []
+    assignees: [Gariss]

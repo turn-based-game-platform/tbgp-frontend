@@ -1,0 +1,80 @@
+# The app's own checks, called by a pull request's pipeline and by a release's: the format, the linters, the types, the
+# unit tests, the packages' known vulnerabilities, and the image as a release builds it - then its page in each browser
+# engine, served by that very image. Each is a job of its own, so a failure names itself. Every action is pinned by its
+# commit, its version in a comment, which Dependabot moves on.
+name: checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: tbgp-local/user-app # the name the browser tests serve (apps/user/e2e/serve.ts)
+
+jobs:
+  code:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { check: format, run: pnpm format:check }
+          - { check: linters, run: pnpm lint }
+          - { check: types, run: pnpm typecheck }
+          - { check: unit tests, run: pnpm test }
+          - { check: vulnerable packages, run: pnpm audit }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/workspace
+      - run: ${{ matrix.run }}
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --file apps/user/Dockerfile --tag "$IMAGE" .
+      - run: docker save --output image.tar "$IMAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+  browser:
+    name: browser (${{ matrix.engine }})
+    needs: image
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - run: docker load --input image.tar
+      - uses: ./.github/actions/workspace
+      - run: pnpm --filter @tbgp/user exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm e2e --project="${{ matrix.engine }} *"
+
+      # What the browser showed at each step of a test that failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-${{ matrix.engine }}
+          path: apps/user/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

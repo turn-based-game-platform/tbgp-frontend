@@ -1,46 +1,25 @@
-# Dependencies
+# Packages
 node_modules/
-.pnp
-.pnp.js
 
-# Build
-build/
+# Build and test output
 dist/
-.next/
-out/
+dist-prerender/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
 
-# Environment
+# A machine's own environment
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+*.local
 
-# Debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# Logs
+*.log
 
-# Editor
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+# Editors and systems
+.vscode/
 .idea/
 *.swp
-*.swo
-*~
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Testing
-coverage/
-.nyc_output/
-
-# Misc
-*.log
-.cache/

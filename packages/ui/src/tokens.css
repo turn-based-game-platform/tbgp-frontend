@@ -1,0 +1,32 @@
+/* The design tokens: the one place a colour, a size or a typeface is written. A component names a token, never a value.
+   A colour is a pair, light and dark: the system's scheme picks one until a person chooses a theme. */
+:root {
+  color-scheme: light dark;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-title: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --radius: 0.75rem;
+  --page: 64rem;
+
+  --background: light-dark(#fbfbfc, #0e0f13);
+  --surface: light-dark(#ffffff, #16171d);
+  --border: light-dark(#dddee4, #2a2c35);
+  --text: light-dark(#14151a, #ecedf1);
+  --text-quiet: light-dark(#5a5d6b, #a3a6b3);
+  --accent: light-dark(#d97706, #ffb224);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

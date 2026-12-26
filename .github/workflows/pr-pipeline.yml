@@ -1,0 +1,81 @@
+# The checks of a pull request to develop or main, each a job of its own, side by side: the secrets, the workflows, the
+# app's own (checks.yml) - its code, its image and the page the image serves - and, to main, the version released. The
+# branches' ruleset asks for the last job alone, `checks`, which passes only when every other did: a check added here is
+# required from its first run. Every action is pinned by its commit, its version in a comment, which Dependabot moves on;
+# an image by its digest.
+name: pr-pipeline
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The whole history: gitleaks reads this pull request's commits against its base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The platform's text rules, from their source in the shared libraries.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-shared/platform-libs
+          ref: 7e2101e33da9771b12d595b54c77a939260bf554 # v1.41.0
+          path: .shared
+          sparse-checkout: src/Platform.Shared.Build/gitleaks
+          persist-credentials: false
+
+      - name: Secrets and the platform's text rules (gitleaks)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            -v "$PWD/.shared/src/Platform.Shared.Build/gitleaks:/rules:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --config /rules/platform.toml --redact --no-banner --log-opts="origin/${{ github.base_ref }}..HEAD"
+
+  workflows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Workflows (actionlint, shellcheck)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  app:
+    uses: ./.github/workflows/checks.yml
+
+  # A pull request to main is a release: the version its merge would publish is checked now, by the very check the release
+  # runs (main-pipeline.yml) - a merge to main cannot be taken back.
+  version:
+    if: github.base_ref == 'main'
+    uses: turn-based-game-platform/.github/.github/workflows/release-version.yml@639e8fccdaa079fe9280b7c7fe635f36227ff224 # v2.1.0
+
+  checks:
+    # Runs whatever the others came to: GitHub takes a skipped required check for a passed one.
+    if: always()
+    needs: [secrets, workflows, app, version]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          VERSION: ${{ github.base_ref == 'main' && 'success' || 'skipped' }} # the one check not every pull request has
+        run: |
+          jq --exit-status --arg version "$VERSION" \
+            'map_values(.result) | ., (.version == $version and (del(.version) | all(. == "success")))' <<< "$RESULTS"
