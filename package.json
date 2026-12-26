@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm --recursive test",
-    "image": "docker build --file apps/user/Dockerfile --tag tbgp-local/user-app .",
+    "image": "docker build --file apps/user/Dockerfile --tag tbgp-local/user-web-app .",
     "e2e": "pnpm --filter @tbgp/user e2e"
   },
   "devDependencies": {
