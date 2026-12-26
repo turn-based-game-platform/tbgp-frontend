@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - **The player app begins:** a pnpm workspace with the app, the design tokens and the messages in English, German,
@@ -21,3 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run its own files alone; no privilege, a read-only file system. The browser tests run on that image.
 - **Every control has its row in `SCREENS.md`** — what it does and which operation serves it — and a test holds the
   table to the screens, both ways.
+- **A merge to `main` releases the app** as the platform's services are released: its checks again, the image in GHCR
+  with the attestation of its build, the version's tag naming it by digest, the version's page; a pull request to `main`
+  checks the version first.

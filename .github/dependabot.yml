@@ -14,12 +14,15 @@ updates:
     assignees: [Gariss]
 
   # The base images, pinned by digest. Node.js's moves by hand, together with .node-version: the build refuses another.
+  # nginx stays on the stable line the platform's edge runs, its fixes alone proposed here; a new line comes to both.
   - package-ecosystem: docker
     directory: /apps/user
     schedule:
       interval: weekly
     ignore:
       - dependency-name: node
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
     commit-message:
       prefix: build
       include: scope

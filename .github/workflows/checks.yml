@@ -1,7 +1,7 @@
-# The app's own checks, called by a pull request's pipeline: the format, the linters, the types, the unit tests, the
-# packages' known vulnerabilities, and the image as a release builds it - then its page in each browser engine, served by
-# that very image. Each is a job of its own, so a failure names itself. Every action is pinned by its commit, its version
-# in a comment, which Dependabot moves on.
+# The app's own checks, called by a pull request's pipeline and by a release's: the format, the linters, the types, the
+# unit tests, the packages' known vulnerabilities, and the image as a release builds it - then its page in each browser
+# engine, served by that very image. Each is a job of its own, so a failure names itself. Every action is pinned by its
+# commit, its version in a comment, which Dependabot moves on.
 name: checks
 
 on:
