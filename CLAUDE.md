@@ -29,7 +29,11 @@ SCREENS.md            # every control: what it does, the scenario's step, the ga
 - **The image is what is tested:** `apps/user/Dockerfile` builds the app and puts its files behind nginx's unprivileged
   image; the browser tests serve that image as the release runs it (read-only, no privilege — `e2e/serve.ts`), so the
   policy, the caching and the 404s are held where they are made (`served.spec.ts`). `SITE_URL` points the same tests at an
-  app served already. nginx answers the page's address and `/assets/` alone; an address of a new screen is added there.
+  app served already — the platform's release check runs them through its edge, so no test here asks for an address the
+  edge gives the gateway (`/login`, `/api`). nginx answers the page's address and `/assets/` alone; an address of a new
+  screen is added there.
+- **`/health`, `/ready` and `/version`** are the platform's own, in the form every process gives them, for the network the
+  image runs on: a server's deploy asks each image of the platform for the last two. The edge keeps them inside.
 - **A component names a token, never a value;** a colour is one token with a light and a dark value (`light-dark()`).
   Both themes, a phone's width down to 320 pixels, the keyboard alone and accessibility come with every screen, never
   after: the browser tests hold them.
@@ -63,8 +67,8 @@ its digest; Dependabot moves the actions, the packages and nginx's image; Node.j
 
 ## A release
 Every merge to `main` releases the app (`.github/workflows/main-pipeline.yml`): the version checked, `checks.yml` run
-again with a token that only reads, then the image `tbgp-user-app` pushed to GHCR (tags: the version and
-`sha-<commit>`) with the attestation of its build (`gh attestation verify oci://<image>@<digest> --owner
+again with a token that only reads, then the image `tbgp-user-web-app` pushed to GHCR (tags: the version and
+`sha-<commit>`; the admin app's will be `tbgp-admin-web-app`) with the attestation of its build (`gh attestation verify oci://<image>@<digest> --owner
 turn-based-game-platform`), the merge commit tagged `vX.Y.Z` — the tag's message names the image by digest — and the
 version's page made of its `CHANGELOG.md` section. The version's check and the release are the organization's own, one
 for everything the platform ships as an image: `release-version.yml` and `image-release.yml` of its `.github`, called by

@@ -29,6 +29,12 @@ pnpm install
 pnpm dev        # http://localhost:5473
 ```
 
+Or a released version, with Docker alone ([the versions](https://github.com/turn-based-game-platform/tbgp-frontend/releases)):
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/turn-based-game-platform/tbgp-user-web-app:<version>   # http://localhost:8080
+```
+
 ## Check it
 
 ```bash

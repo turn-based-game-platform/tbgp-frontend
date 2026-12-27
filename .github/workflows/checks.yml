@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: tbgp-local/user-app # the name the browser tests serve (apps/user/e2e/serve.ts)
+  IMAGE: tbgp-local/user-web-app # the name the browser tests serve (apps/user/e2e/serve.ts)
 
 jobs:
   code:
