@@ -36,5 +36,5 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       previous: ${{ needs.version.outputs.previous }}
       tagged: ${{ needs.version.outputs.tagged }}
-      image: tbgp-user-app
+      image: tbgp-user-web-app
       dockerfile: apps/user/Dockerfile

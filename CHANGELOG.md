@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- **The app answers its network as every process of the platform does:** `/health`, `/ready` and `/version` — the version,
+  the commit and the time it was built —, so a deployment checks it like the services. The platform's edge keeps the
+  three inside.
+
+### Changed
+
+- **The image is `tbgp-user-web-app`,** beside the admin's web app and any mobile one to come; `tbgp-user-app`, which
+  0.1.0 was released as, is gone.
+
+### Fixed
+
+- The app's files are sent compressed to a proxy that names itself too: nginx sent it the plain ones.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
